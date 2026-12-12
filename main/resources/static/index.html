@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>College Canteen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+
+    <!-- ===== Left menu ===== -->
+    <aside class="sidebar">
+        <h1 class="brand">College Canteen</h1>
+        <nav class="nav">
+            <button class="nav-btn admin-only" data-page="dashboard" hidden>Dashboard</button>
+            <button class="nav-btn active" data-page="foods">Menu</button>
+            <button class="nav-btn admin-only" data-page="customers" hidden>Customers</button>
+            <button class="nav-btn admin-only" data-page="sms" hidden>SMS log</button>
+            <button class="nav-btn" data-page="orders" id="orders-nav">Orders</button>
+            <button class="nav-btn user-only" data-page="messages">My messages</button>
+        </nav>
+        <div class="user-box">
+            <div class="user-name" id="user-name"></div>
+            <div class="user-role" id="user-role"></div>
+            <button type="button" class="btn logout" id="logout-btn">Log out</button>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <!-- ===== PAGE 0: DASHBOARD (admin only) ===== -->
+        <section id="page-dashboard" class="page" hidden>
+            <h2>Dashboard</h2>
+            <p class="hint">Updates automatically every 10 seconds. Sales means payments received (status PAID); refunded orders are not counted.</p>
+
+            <div class="stats">
+                <div class="stat"><span class="stat-label">Orders today</span><strong id="stat-today-orders">0</strong></div>
+                <div class="stat"><span class="stat-label">Sales today</span><strong id="stat-today-sales">&#8377;0.00</strong></div>
+                <div class="stat"><span class="stat-label">Pending orders</span><strong id="stat-pending">0</strong></div>
+                <div class="stat"><span class="stat-label">Total orders</span><strong id="stat-total-orders">0</strong></div>
+                <div class="stat"><span class="stat-label">Total sales</span><strong id="stat-total-sales">&#8377;0.00</strong></div>
+            </div>
+
+            <h3>Most ordered food</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Rank</th><th>Food</th><th>Quantity sold</th></tr>
+                    </thead>
+                    <tbody id="top-foods-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== PAGE 1: FOODS ===== -->
+        <section id="page-foods" class="page">
+            <h2>Menu</h2>
+
+            <!-- Only the admin sees this form -->
+            <form id="food-form" class="panel admin-only" novalidate hidden>
+                <h3 id="food-form-title">Add a food item</h3>
+                <input type="hidden" id="food-id">
+                <div class="grid">
+                    <div class="field">
+                        <label for="food-name">Name</label>
+                        <input type="text" id="food-name" placeholder="Veg Sandwich">
+                    </div>
+                    <div class="field">
+                        <label for="food-price">Price (&#8377;)</label>
+                        <input type="number" id="food-price" step="0.01" min="0" placeholder="40">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="food-description">Description</label>
+                    <input type="text" id="food-description" placeholder="Grilled sandwich with cheese">
+                </div>
+                <div class="field">
+                    <label for="food-image">Photo (optional - a default picture is used when empty)</label>
+                    <input type="file" id="food-image" accept="image/*">
+                    <div class="preview-row">
+                        <img id="food-image-preview" class="food-preview" alt="Photo preview" hidden>
+                        <button type="button" class="btn danger small" id="food-remove-image-btn" hidden>Remove uploaded photo</button>
+                    </div>
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="food-available" checked> Available today
+                </label>
+                <div class="actions">
+                    <button type="submit" class="btn primary" id="food-save-btn">Add food</button>
+                    <button type="button" class="btn ghost" id="food-cancel-btn" hidden>Cancel edit</button>
+                </div>
+            </form>
+
+            <div class="list-head">
+                <h3>Food items</h3>
+                <label class="check">
+                    <input type="checkbox" id="only-available"> Show only available
+                </label>
+            </div>
+            <div id="foods-grid" class="food-grid"></div>
+        </section>
+
+        <!-- ===== PAGE 2: CUSTOMERS (admin only) ===== -->
+        <section id="page-customers" class="page" hidden>
+            <h2>Customers</h2>
+
+            <form id="customer-form" class="panel" novalidate>
+                <h3>Register a customer (without login)</h3>
+                <div class="grid">
+                    <div class="field">
+                        <label for="customer-name">Name</label>
+                        <input type="text" id="customer-name" placeholder="Rahul Sharma">
+                    </div>
+                    <div class="field">
+                        <label for="customer-phone">Phone (10 digits)</label>
+                        <input type="text" id="customer-phone" maxlength="10" placeholder="9876543210">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="customer-email">Email</label>
+                    <input type="email" id="customer-email" placeholder="rahul@example.com">
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn primary">Register customer</button>
+                </div>
+            </form>
+
+            <h3>All customers</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th></tr>
+                    </thead>
+                    <tbody id="customers-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== PAGE: SMS LOG (admin only) ===== -->
+        <section id="page-sms" class="page" hidden>
+            <h2>SMS log</h2>
+            <p class="hint">Dummy SMS: no real message is sent. When an order is marked COMPLETED (ready), the message is saved here and printed in the server console.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Sent at</th><th>To</th><th>Order</th><th>Message</th></tr>
+                    </thead>
+                    <tbody id="sms-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== PAGE: MY MESSAGES (customer) ===== -->
+        <section id="page-messages" class="page" hidden>
+            <h2>My messages</h2>
+            <p class="hint">Dummy SMS alerts sent to your phone number: order placed, payment received, preparing, ready for pickup and cancelled.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Received</th><th>Order</th><th>Message</th></tr>
+                    </thead>
+                    <tbody id="messages-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== PAGE 3: ORDERS ===== -->
+        <section id="page-orders" class="page" hidden>
+            <h2 id="orders-title">Orders</h2>
+
+            <!-- Only customers see the order form -->
+            <div class="panel user-only" id="order-panel">
+                <h3>Place a new order</h3>
+
+                <div id="order-items"></div>
+
+                <button type="button" id="add-item-btn" class="btn ghost">Add another item</button>
+
+                <p class="order-total">Total: <strong id="order-total">&#8377;0.00</strong></p>
+
+                <div class="actions">
+                    <button type="button" id="place-order-btn" class="btn primary">Place order</button>
+                </div>
+            </div>
+
+            <h3 id="orders-heading">All orders</h3>
+            <div id="orders-list"></div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Dummy payment window -->
+<dialog id="pay-dialog" class="dialog" aria-labelledby="pay-title">
+    <h3 id="pay-title">Pay for order #<span id="pay-order-id"></span></h3>
+    <p class="pay-amount">Amount: <strong id="pay-amount"></strong></p>
+    <p class="hint">Dummy payment: no real money is used. Test rules: a card number ending with 0000 or a UPI id starting with "fail" is declined.</p>
+
+    <div class="pay-methods">
+        <label class="check"><input type="radio" name="pay-method" value="UPI" checked> UPI</label>
+        <label class="check"><input type="radio" name="pay-method" value="CARD"> Card</label>
+        <label class="check"><input type="radio" name="pay-method" value="CASH"> Pay at counter</label>
+    </div>
+
+    <div class="field" id="pay-upi-box">
+        <label for="pay-upi-id">UPI id</label>
+        <input type="text" id="pay-upi-id" placeholder="rahul@upi" autocomplete="off">
+    </div>
+    <div class="field" id="pay-card-box" hidden>
+        <label for="pay-card-number">Card number (16 digits)</label>
+        <input type="text" id="pay-card-number" maxlength="19" placeholder="4242 4242 4242 4242" autocomplete="off">
+    </div>
+    <p class="hint" id="pay-cash-box" hidden>Pay the cash at the canteen counter. The canteen staff will mark the payment as received.</p>
+
+    <div class="actions">
+        <button type="button" class="btn primary" id="pay-confirm-btn">Pay now</button>
+        <button type="button" class="btn ghost" id="pay-later-btn">Pay later</button>
+    </div>
+</dialog>
+
+<!-- Small message that appears at the bottom -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

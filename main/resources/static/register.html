@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create account - College Canteen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <h1>Create your account</h1>
+    <p class="auth-sub">Register once, then order food from the canteen menu.</p>
+
+    <form id="register-form" novalidate>
+        <div class="field">
+            <label for="reg-name">Full name</label>
+            <input type="text" id="reg-name" autocomplete="name" placeholder="Rahul Sharma">
+        </div>
+        <div class="field">
+            <label for="reg-phone">Phone (10 digits)</label>
+            <input type="text" id="reg-phone" maxlength="10" autocomplete="tel" placeholder="9876543210">
+        </div>
+        <div class="field">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" autocomplete="username" placeholder="rahul@example.com">
+        </div>
+        <div class="field">
+            <label for="reg-password">Password (at least 6 characters)</label>
+            <input type="password" id="reg-password" autocomplete="new-password">
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn primary full">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+</main>
+<script src="auth.js"></script>
+</body>
+</html>
